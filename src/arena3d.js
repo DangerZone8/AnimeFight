@@ -192,7 +192,7 @@ export function createArena3D(container) {
   renderer.domElement.className="arena-3d-canvas";renderer.domElement.setAttribute("aria-label","Three-dimensional fighting arena");
   container.append(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color("#0b1024");scene.fog=new THREE.Fog("#0b1024",15,32);
-  const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,3.6,5.8);camera.lookAt(0,1.28,0);
+  const camera=new THREE.PerspectiveCamera(22,1,.1,100);camera.position.set(0,3.45,8.8);camera.lookAt(0,1.28,0);
   scene.add(new THREE.HemisphereLight("#b9d8ff","#1a1832",2.05));
   const key=new THREE.DirectionalLight("#fff0d8",3.1);key.position.set(-5,9,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-11;key.shadow.camera.right=11;key.shadow.camera.top=11;key.shadow.camera.bottom=-11;scene.add(key);
   const rim=new THREE.PointLight("#5e9cff",48,18);rim.position.set(5,4,-2);scene.add(rim);
@@ -225,7 +225,7 @@ export function createArena3D(container) {
       if(id==="mirage"||id==="astral"){shard.rotation.y=angle;shard.scale.setScalar(.72+(n%3)*.2);}if(id==="dusk")shard.scale.set(1.55,.55,.7);if(id==="coil")shard.scale.set(.45,1.65,.55);group.add(shard);
     }
     if(id==="astral"||id==="mirage"||id==="tide")for(let n=0;n<2;n++){const orbit=new THREE.Mesh(new THREE.TorusGeometry(.78+n*.15,.018,6,42),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72}));orbit.rotation.set(Math.PI/2+n*.65,n*.8,n*.45);group.add(orbit);}
-    group.position.set(x,1.35,.1);effects.push({group,life:.58,max:.58});
+    group.position.set(x,1.35,.1);effects.push({group,life:1.05,max:1.05});
   }
   let previous=[null,null],cameraShake=0;
   function impactBurst(x,y,color){
@@ -244,8 +244,8 @@ export function createArena3D(container) {
     const list=[state.player,state.cpu];
     for(let i=0;i<2;i++){
       const f=list[i],model=fighters[i],d=model.userData;
-      model.position.set((f.x-550)/92,Math.max(0,f.y)/82,i===0?.35:-.35);
-      model.rotation.y=f.facing>0?Math.PI/2:-Math.PI/2;
+      model.position.set((f.x-550)/145,Math.max(0,f.y)/82,i===0?.35:-.35);
+      model.rotation.y=f.facing>0?Math.PI*.28:-Math.PI*.28;
       const t=state.elapsed,move=Math.abs(f.vx)>.4,actionName=f.action||"idle";
       const gait={ember:13.6,mirage:10.8,coil:9.6,astral:11.7,tide:9.3,dusk:12.8,glyph:10.2,meteor:14.4}[d.id]||12;const style={ember:1.08,mirage:.88,coil:1.24,astral:.94,tide:.98,dusk:1.14,glyph:.82,meteor:1.28}[d.id]||1;
       const durations={special:1.05,grab:.48,uppercut:.48,sweep:.55,jumpPunch:.34,jumpKick:.4,kick:.34,heavy:.38,attack:.27,combo:.34,triple:.55,double:.42,cross:.4,launcher:.5,finisher:.58,"double-heavy":.5};
@@ -292,18 +292,18 @@ export function createArena3D(container) {
       d.eyes.forEach(eye=>{eye.scale.y=f.guard?.48:hurt?.82:.68;});
       d.mouth.scale.y=actionName==="special"?.9:hurt?.58:f.guard?.12:fierce?.32:.2;
       d.mouthLine.visible=![ "special","hit","knockdown" ].includes(actionName);
-      d.aura.material.opacity=actionName==="special"?.2:.055;
+      d.aura.material.opacity=actionName==="special"?.24:.055;d.aura.scale.setScalar(actionName==="special"?1.38+Math.sin(t*18)*.12:1.18);
       if(actionName==="special"&&previous[i]!=="special")burst(model.position.x+(f.facing>0?.9:-.9),d.accent,d.id);
       if((actionName==="hit"||actionName==="knockdown")&&previous[i]!==actionName)impactBurst(model.position.x,model.position.y+1.1,d.accent);
       previous[i]=actionName;
     }
-    for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=1/60;e.group.scale.multiplyScalar(1.035);e.group.children.forEach(c=>{c.material.opacity=Math.max(0,e.life/e.max);});if(e.life<=0){scene.remove(e.group);e.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});effects.splice(i,1);}}
+    for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=1/60;const progress=1-Math.max(0,e.life/e.max),fade=Math.max(0,Math.min(1,e.life/e.max*1.6));e.group.scale.setScalar(.7+progress*1.4);e.group.rotation.y+=.028;e.group.children.forEach(c=>{if(c.material?.transparent)c.material.opacity=fade;});if(e.life<=0){scene.remove(e.group);e.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});effects.splice(i,1);}}
     scene.children.forEach(o=>{if(o.userData?.floatOffset!==undefined)o.position.y=.6+(Math.sin(state.elapsed*1.2+o.userData.floatOffset)+1)*.35;});
     cameraShake=Math.max(0,cameraShake-.025);
-    camera.position.x+=( (state.player.x+state.cpu.x)/2-550)/250-camera.position.x;camera.position.x*=.985;
+    camera.position.x+=(((state.player.x+state.cpu.x)/2-550)/145-camera.position.x)*.08;
     const cinematic=list.some(f=>f.action==="special");
     const actionCam=list.some(f=>["heavy","uppercut","sweep","finisher","launcher"].includes(f.action));
-    camera.position.z+=((cinematic?4.9:actionCam?5.4:5.8)-camera.position.z)*.12;
+    camera.position.z+=((cinematic?7.4:actionCam?8:8.8)-camera.position.z)*.12;
     camera.position.y+=(3.6+(Math.random()-.5)*cameraShake-camera.position.y)*.18;
     camera.lookAt(0,1.28,0);renderer.render(scene,camera);
   }
