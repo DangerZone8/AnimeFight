@@ -1,6 +1,6 @@
 # AnimeFight
 
-A browser-based 2D anime crossover fighting game. Built with vanilla JavaScript and the Canvas 2D API so it runs as a static site and deploys cleanly to Vercel.
+A browser-based anime crossover fighter with an original Three.js arena, articulated 3D fighters, cinematic camera motion, and a Canvas 2D fallback. It runs as a static site and deploys to Vercel.
 
 ## Development
 
@@ -10,7 +10,7 @@ A browser-based 2D anime crossover fighting game. Built with vanilla JavaScript 
 
 ## Current scope
 
-The first playable milestone includes a character roster, local player-versus-CPU matches, round timer, health and energy meters, keyboard and touch controls, special moves, and an adaptive CPU that tracks repeated player behaviour. Character visuals are original stylized interpretations rather than copied anime artwork.
+The first playable milestone includes a character roster, local player-versus-CPU matches, round timer, health and energy meters, keyboard and touch controls, special moves, and an adaptive CPU that tracks repeated player behaviour. Character visuals are original anime-inspired designs rather than copied anime artwork. The match uses Three.js from jsDelivr and falls back to Canvas 2D if WebGL is unavailable.
 
 ## Controls
 

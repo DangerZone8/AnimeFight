@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#090b18">
-  <meta name="description" content="AnimeFight — a 2D anime-inspired arena fighter. Choose an original champion and challenge an adaptive CPU.">
-  <title>AnimeFight — 2D Anime Arena</title>
+  <meta name="description" content="AnimeFight — a cinematic 3D anime-inspired arena fighter. Choose an original champion and challenge an adaptive CPU.">
+  <title>AnimeFight — 3D Anime Arena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
         <div class="timer" id="timer">60</div>
         <div class="fighter-hud enemy-hud"><div class="hud-name"><span id="cpu-name">CPU</span><small>CPU RIVAL</small></div><div class="health-track"><div id="cpu-health" class="health-fill"></div></div><div class="energy-track"><div id="cpu-energy" class="energy-fill"></div></div><small id="cpu-shakti" class="shakti-label">SHAKTI 0%</small></div>
       </div>
-      <div id="arena-wrap" class="arena-wrap"><canvas id="game-canvas" width="1100" height="520" aria-label="Fallback fighting game arena"></canvas><div id="round-banner" class="round-banner hidden"></div>
+      <div id="arena-wrap" class="arena-wrap"><canvas id="game-canvas" width="1100" height="520" aria-label="Fallback 2D fighting game arena"></canvas><div id="round-banner" class="round-banner hidden"></div>
         <div id="pause-overlay" class="arena-overlay hidden"><section><p class="step">MATCH PAUSED</p><h2>CHAI BREAK</h2><button id="resume-button" type="button">RESUME</button><button id="sound-toggle" type="button">SOUND: ON</button><button id="quit-button" type="button">QUIT TO SELECT</button></section></div>
         <div id="result-panel" class="arena-overlay hidden"><section><p class="step">MATCH COMPLETE</p><h2 id="result-title">YOU WIN!</h2><p id="result-copy">The arena belongs to you.</p><button id="result-rematch" type="button">REMATCH</button><button id="result-select" type="button">CHARACTER SELECT</button></section></div>
       </div>

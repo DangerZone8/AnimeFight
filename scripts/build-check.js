@@ -31,5 +31,5 @@ for (const file of ["public/index.html", "public/src/game.js", "public/src/ai.js
 }
 
 const game = await readFile("src/game.js", "utf8");
-if (!game.includes("function drawFighter(f){") || game.includes('import("./arena3d.js")')) throw new Error("The active match renderer must be the 2D canvas fighter renderer");
-console.log("Production site generated in public/; 2D canvas renderer, entry points, and JavaScript syntax checks passed.");
+if (!game.includes("function drawFighter(f){") || !game.includes('import("./arena3d.js")') || !game.includes("arena3d.render({player,cpu,elapsed})")) throw new Error("The active match renderer must include the 3D scene and canvas fallback");
+console.log("Production site generated in public/; Three.js arena, canvas fallback, entry points, and JavaScript syntax checks passed.");

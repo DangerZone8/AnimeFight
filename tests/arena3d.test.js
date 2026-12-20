@@ -10,11 +10,13 @@ test("roster remains eight distinct original anime fighter identities", () => {
   assert.equal(models.length, 8); assert.equal(new Set(models).size, 8);
   for (const name of ["EMBER RONIN","MIRAGE","IRON COIL","ORACLE ZERO","TIDEBOUND","NIGHT VOW","SIGIL FORGE","COMET SAINT"]) assert.ok(names.includes(name));
 });
-test("2D canvas renderer is active and does not load WebGL", () => {
+test("Three.js arena is active with a canvas fallback", () => {
   assert.ok(game.includes('const canvas = $("game-canvas"), ctx = canvas.getContext("2d")'));
   assert.ok(game.includes("function drawFighter(f){")); assert.ok(game.includes("function drawArena(){"));
-  assert.ok(game.includes("ctx.clearRect(0,0,1100,520);drawArena();drawFighter(player);drawFighter(cpu);drawAbility(player);drawAbility(cpu);"));
-  assert.ok(!game.includes('import("./arena3d.js")')); assert.ok(html.includes("2D anime-inspired arena fighter"));
+  assert.ok(game.includes('import("./arena3d.js")'));
+  assert.ok(game.includes("arena3d.render({player,cpu,elapsed})"));
+  assert.ok(game.includes("drawFighter(player);drawFighter(cpu);drawAbility(player);drawAbility(cpu);"));
+  assert.ok(html.includes("3D anime-inspired arena fighter"));
 });
 test("2D fighter animation includes articulated limbs and move-specific poses", () => {
   for (const token of ["const arm=(angle,side)=>","const leg=(angle,offset,front=false)=>","phase===","actionName===","c.arc(32,-104,48","actionName==="]) assert.ok(game.includes(token), "missing 2D animation feature: "+token);

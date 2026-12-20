@@ -207,12 +207,19 @@ export function createArena3D(container) {
     fighters[0]=makeFighter(a);fighters[1]=makeFighter(b);
     fighters.forEach(f=>scene.add(f));
   }
-  function burst(x,color){
+  function burst(x,color,id){
     const group=new THREE.Group();scene.add(group);
-    const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}));
-    group.add(core);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,8,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85}));ring.rotation.x=Math.PI/2;group.add(ring);
-    group.position.set(x,1.25,.1);effects.push({group,life:.42,max:.42});
+    group.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.31,1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.96})));
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.58,.045,8,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));ring.rotation.x=Math.PI/2;group.add(ring);
+    const count=id==="meteor"?12:8;
+    for(let n=0;n<count;n++){
+      const angle=n*Math.PI*2/count;
+      const shard=id==="ember"||id==="meteor"?new THREE.Mesh(new THREE.ConeGeometry(id==="meteor"?.055:.075,.62,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95})):id==="glyph"?new THREE.Mesh(new THREE.BoxGeometry(.11,.46,.08),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9})):new THREE.Mesh(new THREE.TorusGeometry(.2,.025,6,22),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));
+      shard.position.set(Math.cos(angle)*.55,Math.sin(angle)*.55,.08);shard.rotation.z=angle+(id==="tide"?Math.PI/4:0);
+      if(id==="mirage"||id==="astral"){shard.rotation.y=angle;shard.scale.setScalar(.72+(n%3)*.2);}if(id==="dusk")shard.scale.set(1.55,.55,.7);if(id==="coil")shard.scale.set(.45,1.65,.55);group.add(shard);
+    }
+    if(id==="astral"||id==="mirage"||id==="tide")for(let n=0;n<2;n++){const orbit=new THREE.Mesh(new THREE.TorusGeometry(.78+n*.15,.018,6,42),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72}));orbit.rotation.set(Math.PI/2+n*.65,n*.8,n*.45);group.add(orbit);}
+    group.position.set(x,1.35,.1);effects.push({group,life:.58,max:.58});
   }
   let previous=[null,null],cameraShake=0;
   function impactBurst(x,y,color){
@@ -234,6 +241,7 @@ export function createArena3D(container) {
       model.position.set((f.x-550)/92,Math.max(0,-f.y)/82,i===0?.35:-.35);
       model.rotation.y=f.facing>0?Math.PI/2:-Math.PI/2;
       const t=state.elapsed,move=Math.abs(f.vx)>.4,actionName=f.action||"idle";
+      const gait={ember:13.6,mirage:10.8,coil:9.6,astral:11.7,tide:9.3,dusk:12.8,glyph:10.2,meteor:14.4}[d.id]||12;const style={ember:1.08,mirage:.88,coil:1.24,astral:.94,tide:.98,dusk:1.14,glyph:.82,meteor:1.28}[d.id]||1;
       const durations={special:1.05,grab:.48,uppercut:.48,sweep:.55,jumpPunch:.34,jumpKick:.4,kick:.34,heavy:.38,attack:.27,combo:.34,triple:.55,double:.42,cross:.4,launcher:.5,finisher:.58,"double-heavy":.5};
       const phase=Math.max(0,Math.min(1,1-(f.actionTime||0)/(durations[actionName]||.34)));
       // Three-beat animation: anticipation, committed strike, then visible recovery.
@@ -253,17 +261,17 @@ export function createArena3D(container) {
       // The lead fist drives forward while the rear hand protects the face.
       const jab=actionName==="attack"||actionName==="combo";
       const power=actionName==="heavy"||actionName==="triple"||actionName==="finisher";
-      const leadReach=(jab?1.15:power?1.55:1.32);
-      d.arms[0].rotation.x=punch?(actionName==="uppercut"?-2.25*extension-.35*windup:-leadReach*extension+.38*windup):actionName==="grab"?-.9*extension:actionName==="special"?-1.75*pulse:f.guard?-.95:running?Math.sin(t*13+i)*.32:0;
-      d.arms[1].rotation.x=punch?-.72+.28*extension:actionName==="grab"?-1.2*extension:actionName==="special"?-1.5*pulse:f.guard?-1.05:running?Math.sin(t*13+i+Math.PI)*.32:0;
+      const leadReach=(jab?1.15:power?1.55:1.32)*style;
+      d.arms[0].rotation.x=punch?(actionName==="uppercut"?-2.25*extension-.35*windup:-leadReach*extension+.38*windup):actionName==="grab"?-.9*extension:actionName==="special"?-1.75*pulse:f.guard?-.95:running?Math.sin(t*gait+i)*.32:0;
+      d.arms[1].rotation.x=punch?-.72+.28*extension:actionName==="grab"?-1.2*extension:actionName==="special"?-1.5*pulse:f.guard?-1.05:running?Math.sin(t*gait+i+Math.PI)*.32:0;
       d.arms[0].rotation.z=actionName==="grab"?.42*extension:power?-.18*extension:0;
       d.arms[1].rotation.z=f.guard?.18:0;
       d.forearms[0].rotation.x=punch?-.25*extension:0;d.forearms[1].rotation.x=f.guard?-.35:0;
       // Kicks chamber the knee, snap the lower leg out, then retract; sweeps stay low.
       const highKick=actionName==="kick"||actionName==="jumpKick"||actionName==="double-heavy";
       d.legs[0].rotation.set(0,0,0);d.legs[1].rotation.set(0,0,0);
-      d.legs[0].rotation.x=actionName==="sweep"?1.45*extension:highKick?-1.65*extension+.35*windup:running?Math.sin(t*13+i)*.48:0;
-      d.legs[1].rotation.x=actionName==="sweep"?-.72*extension:highKick?.28*extension:running?Math.sin(t*13+i+Math.PI)*.48:0;
+      d.legs[0].rotation.x=actionName==="sweep"?1.45*extension:highKick?-1.65*extension+.35*windup:running?Math.sin(t*gait+i)*.48:0;
+      d.legs[1].rotation.x=actionName==="sweep"?-.72*extension:highKick?.28*extension:running?Math.sin(t*gait+i+Math.PI)*.48:0;
       d.legs[0].rotation.z=highKick?-.18*extension:0;
       d.legs[1].rotation.z=actionName==="sweep"?.28*extension:0;
       if(actionName==="jumpPunch"||actionName==="jumpKick"){d.body.position.y+=.16;d.legs[1].rotation.x=.55;}
@@ -279,7 +287,7 @@ export function createArena3D(container) {
       d.mouth.scale.y=actionName==="special"?.9:hurt?.58:f.guard?.12:fierce?.32:.2;
       d.mouthLine.visible=![ "special","hit","knockdown" ].includes(actionName);
       d.aura.material.opacity=actionName==="special"?.2:.055;
-      if(actionName==="special"&&previous[i]!=="special")burst(model.position.x+(f.facing>0?.9:-.9),d.accent);
+      if(actionName==="special"&&previous[i]!=="special")burst(model.position.x+(f.facing>0?.9:-.9),d.accent,d.id);
       if((actionName==="hit"||actionName==="knockdown")&&previous[i]!==actionName)impactBurst(model.position.x,model.position.y+1.1,d.accent);
       previous[i]=actionName;
     }

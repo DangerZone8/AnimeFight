@@ -16,7 +16,13 @@ const $ = (id) => document.getElementById(id);
 const canvas = $("game-canvas"), ctx = canvas.getContext("2d");
 let selected = 0, cpuSelected = 3, selectionSide = "player", player, cpu, brain, keys = new Set(), last = 0, elapsed = 0, timer = 60, running = false, paused = false, raf = 0, arena = "neon", roundOver = false, roundWins = [0,0], playerLastAction = "approach", localMode = false, comboBuffer = [], queuedCombo = null, soundEnabled = true, audioContext = null, roundResetTimer = null;
 let arena3d = null;
-const arena3dReady = Promise.resolve(null);
+let arena3dReady = null;
+function loadArena3D(){
+  if(!arena3dReady)arena3dReady=import("./arena3d.js").then(({createArena3D})=>{
+    arena3d=createArena3D($("arena-wrap"));$("game-canvas").style.display="none";return arena3d;
+  }).catch(error=>{console.warn("3D arena unavailable; using canvas fallback",error);return null;});
+  return arena3dReady;
+}
 let hitStop=0,cameraShake=0;
 const combatFX=[];
 const spriteRenderer=new SpriteAtlasRenderer(FIGHTER_ATLAS_PATHS);
@@ -87,7 +93,7 @@ function startGame(){
   $("cpu-status").textContent=localMode?"LOCAL PLAYER 2":"CPU ANALYZING";
   $("player-name").textContent=hero.name; $("cpu-name").textContent=rival.name;
   brain=new AdaptiveCPU({difficulty:$("difficulty").value,personality:$("cpu-style").value});
-  arena3dReady.then(view=>{if(view&&running){view.setArena(arena);view.setFighters(hero.model,rival.model);}});
+  loadArena3D().then(view=>{if(view&&running){view.setArena(arena);view.setFighters(hero.model,rival.model);}});
   timer=60; elapsed=0; roundWins=[0,0]; roundOver=false; paused=false; running=true; comboBuffer=[];queuedCombo=null;hitStop=0;cameraShake=0;combatFX.length=0;
   $("round-banner").classList.add("hidden");$("round-number").textContent="01";$("round-score").textContent="0 — 0";
   $("pause-button").textContent="Ⅱ PAUSE"; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
@@ -373,8 +379,10 @@ function drawAbility(f){
   ctx.restore();
 }
 function draw(){
-  ctx.save();if(cameraShake>0)ctx.translate((Math.random()-.5)*cameraShake,(Math.random()-.5)*cameraShake);ctx.clearRect(0,0,1100,520);drawArena();drawFighter(player);drawFighter(cpu);drawAbility(player);drawAbility(cpu);drawVictoryAura(player);drawVictoryAura(cpu);for(const fx of combatFX){ctx.save();ctx.globalAlpha=clamp(fx.life/fx.max);ctx.strokeStyle=fx.color;ctx.fillStyle=fx.color;ctx.shadowColor=fx.color;ctx.shadowBlur=12;if(fx.ring){ctx.lineWidth=3;ctx.beginPath();ctx.arc(fx.x,fx.y,fx.size*(1-fx.life/fx.max)+4,0,Math.PI*2);ctx.stroke();}else{ctx.beginPath();ctx.arc(fx.x,fx.y,fx.size*clamp(fx.life/fx.max),0,Math.PI*2);ctx.fill();}ctx.restore();}ctx.restore();
-
+  if(arena3d){arena3d.render({player,cpu,elapsed});return;}
+  ctx.save();if(cameraShake>0)ctx.translate((Math.random()-.5)*cameraShake,(Math.random()-.5)*cameraShake);ctx.clearRect(0,0,1100,520);drawArena();drawFighter(player);drawFighter(cpu);drawAbility(player);drawAbility(cpu);drawVictoryAura(player);drawVictoryAura(cpu);
+  for(const fx of combatFX){ctx.save();ctx.globalAlpha=clamp(fx.life/fx.max);ctx.strokeStyle=fx.color;ctx.fillStyle=fx.color;ctx.shadowColor=fx.color;ctx.shadowBlur=12;if(fx.ring){ctx.lineWidth=3;ctx.beginPath();ctx.arc(fx.x,fx.y,fx.size*(1-fx.life/fx.max)+4,0,Math.PI*2);ctx.stroke();}else{ctx.beginPath();ctx.arc(fx.x,fx.y,fx.size*clamp(fx.life/fx.max),0,Math.PI*2);ctx.fill();}ctx.restore();}
+  ctx.restore();
 }
 function loop(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);draw();raf=requestAnimationFrame(loop);}
 function normalizeKey(e){if(e.code.startsWith("Numpad"))return e.code.toLowerCase();return e.key.toLowerCase();}
