@@ -82,19 +82,22 @@ function makeFighter(id) {
     mesh(new THREE.SphereGeometry(.095,14,12),dark,arm,0,-.69,.03).scale.set(1.05,.72,1.15);
   }
   // Head, face, nose, eyes and brows.
-  const head=new THREE.Group();head.position.set(0,.98,.015);head.scale.setScalar(.72);body.add(head);
+  const head=new THREE.Group();head.position.set(0,.98,.015);head.scale.setScalar(.76);body.add(head);
   const face=mesh(new THREE.SphereGeometry(.265,28,24),skin,head,0,0,0);face.scale.set(.88,1.12,.86);
   mesh(new THREE.SphereGeometry(.045,12,10),skin,head,0,-.055,.222);
   const eyes=[],brows=[];
+  const eyeWhite=mat("#fffaf1"), eyeDark=mat("#182033"), eyeHighlight=mat("#ffffff");
   for(const side of [-1,1]){
-    const eye=mesh(new THREE.SphereGeometry(.041,14,10),mat("#fffaf1"),head,side*.095,.045,.222);eye.scale.set(1.15,.68,.42);eyes.push(eye);
-    const iris=mesh(new THREE.SphereGeometry(.021,12,10),mat("#26324c"),head,side*.095,.045,.242);iris.scale.set(.9,1.1,.5);
-    mesh(new THREE.SphereGeometry(.009,8,8),mat("#ffffff"),head,side*.091,.052,.253);
-    const brow=mesh(new THREE.BoxGeometry(.085,.022,.026),hair,head,side*.095,.112,.218);brow.rotation.z=side*.1;brows.push(brow);
+    const eye=mesh(new THREE.SphereGeometry(.05,18,14),eyeWhite,head,side*.098,.045,.231);eye.scale.set(1.24,.78,.52);eyes.push(eye);
+    mesh(new THREE.SphereGeometry(.032,16,12),mat(p.accent),head,side*.098,.045,.263).scale.set(.88,1.08,.55);
+    mesh(new THREE.SphereGeometry(.016,12,10),eyeDark,head,side*.098,.045,.279).scale.set(.9,1.1,.55);
+    mesh(new THREE.SphereGeometry(.009,10,8),eyeHighlight,head,side*.088,.056,.291);
+    const brow=mesh(new THREE.BoxGeometry(.105,.024,.024),hair,head,side*.098,.115,.237);brow.rotation.z=side*.12;brows.push(brow);
+    mesh(new THREE.SphereGeometry(.055,14,10),skin,head,side*.235,-.025,0).scale.set(.65,.88,.55);
   }
-  const mouth=mesh(new THREE.SphereGeometry(.052,14,10),dark,head,0,-.135,.215);mouth.scale.set(.78,.16,.25);
-  const mouthLine=mesh(new THREE.BoxGeometry(.09,.012,.015),mat("#713f45"),head,0,-.132,.239);
-  const nose=mesh(new THREE.SphereGeometry(.026,10,8),skin,head,0,-.045,.245);nose.scale.set(.75,1,.6);
+  const mouth=mesh(new THREE.SphereGeometry(.055,14,10),dark,head,0,-.14,.241);mouth.scale.set(.78,.2,.38);
+  const mouthLine=mesh(new THREE.BoxGeometry(.1,.014,.02),mat("#713f45"),head,0,-.136,.265);
+  const nose=mesh(new THREE.SphereGeometry(.031,12,10),skin,head,0,-.045,.25);nose.scale.set(.8,1,.72);
   // Signature hair silhouettes are original and deliberately varied.
   if(p.hairStyle==="crest"||p.hairStyle==="spikes"){
     const count=p.hairStyle==="crest"?7:9;
