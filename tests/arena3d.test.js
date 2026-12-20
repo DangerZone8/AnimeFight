@@ -59,7 +59,7 @@ test("each anime fighter has an original character-specific super effect", () =>
 });
 
 test("jump and uppercut vertical impulses rise in the 3D scene", () => {
-  assert.ok(game.includes("f.vy=650;f.grounded=false;"));
+  assert.ok(game.includes("f.vy=430;f.grounded=false;"));
   assert.ok(game.includes("defender.vy=520;defender.grounded=false"));
   assert.ok(arena.includes("1.16+Math.max(0,f.y)/100"));
 });
