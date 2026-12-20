@@ -211,11 +211,22 @@ function makeArena(scene, type) {
     }
   }else{
     for(let x=-6;x<=6;x+=2){
-      const billboard=mesh(new THREE.BoxGeometry(1.25,.62,.12),mat("#233f76",.35,.25,"#347dff"),group,x,3.25,-6.7);
-      mesh(new THREE.BoxGeometry(.8,.07,.035),mat("#8feaff",.25,.15,"#8feaff"),group,x,3.25,-6.61);
+      mesh(new THREE.CylinderGeometry(.035,.035,3.5,8),mat("#d0b68e",.65,.04),group,x,1.75,-6.8);
+      mesh(new THREE.BoxGeometry(.88,.58,.06),mat(x%4===0?"#a45b4e":"#667b73",.72,.03),group,x+.42,3.12,-6.76);
+      mesh(new THREE.TorusGeometry(.13,.025,7,20),mat("#e5c083",.5,.08),group,x+.42,3.12,-6.7);
     }
   }
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(45,24,16),new THREE.MeshBasicMaterial({color:type==="temple"?"#d99a72":type==="dojo"?"#ad6261":"#d98663",side:THREE.BackSide}));
+  const skyCanvas=document.createElement("canvas");skyCanvas.width=512;skyCanvas.height=256;
+  const skyContext=skyCanvas.getContext("2d");
+  const skyGradient=skyContext.createLinearGradient(0,0,0,256);
+  skyGradient.addColorStop(0,type==="temple"?"#986b69":type==="dojo"?"#9f5858":"#b56b58");
+  skyGradient.addColorStop(.48,type==="temple"?"#d18a69":type==="dojo"?"#d87a60":"#e18a62");
+  skyGradient.addColorStop(1,"#f2bd7d");skyContext.fillStyle=skyGradient;skyContext.fillRect(0,0,512,256);
+  const sunsetGlow=skyContext.createRadialGradient(256,207,4,256,207,116);
+  sunsetGlow.addColorStop(0,"rgba(255,229,167,.72)");sunsetGlow.addColorStop(1,"rgba(255,229,167,0)");
+  skyContext.fillStyle=sunsetGlow;skyContext.fillRect(0,0,512,256);
+  const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(45,24,16),new THREE.MeshBasicMaterial({map:skyTexture,side:THREE.BackSide}));
   group.add(sky);
   // Floating light shards add depth without heavy particle counts.
   for(let i=0;i<26;i++){
