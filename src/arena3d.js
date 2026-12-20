@@ -202,7 +202,7 @@ export function createArena3D(container) {
   renderer.domElement.className="arena-3d-canvas";renderer.domElement.setAttribute("aria-label","Three-dimensional fighting arena");
   container.append(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color("#0b1024");scene.fog=new THREE.Fog("#0b1024",15,32);
-  const camera=new THREE.PerspectiveCamera(22,1,.1,100);camera.position.set(0,3.45,8.8);camera.lookAt(0,1.28,0);
+  const camera=new THREE.PerspectiveCamera(23,1,.1,100);camera.position.set(0,3.8,8.8);camera.lookAt(0,1.43,0);
   scene.add(new THREE.HemisphereLight("#b9d8ff","#1a1832",2.05));
   const key=new THREE.DirectionalLight("#fff0d8",3.1);key.position.set(-5,9,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-11;key.shadow.camera.right=11;key.shadow.camera.top=11;key.shadow.camera.bottom=-11;scene.add(key);
   const rim=new THREE.PointLight("#5e9cff",48,18);rim.position.set(5,4,-2);scene.add(rim);
@@ -254,7 +254,7 @@ export function createArena3D(container) {
     const list=[state.player,state.cpu];
     for(let i=0;i<2;i++){
       const f=list[i],model=fighters[i],d=model.userData;
-      model.position.set((f.x-550)/145,1.16+Math.max(0,f.y)/82,i===0?.35:-.35);
+      model.position.set((f.x-550)/145,1.16+Math.max(0,f.y)/100,i===0?.35:-.35);
       model.rotation.y=f.facing>0?Math.PI*.28:-Math.PI*.28;
       const t=state.elapsed,move=Math.abs(f.vx)>.4,actionName=f.action||"idle";
       const gait={ember:13.6,mirage:10.8,coil:9.6,astral:11.7,tide:9.3,dusk:12.8,glyph:10.2,meteor:14.4}[d.id]||12;const style={ember:1.08,mirage:.88,coil:1.24,astral:.94,tide:.98,dusk:1.14,glyph:.82,meteor:1.28}[d.id]||1;
@@ -314,8 +314,8 @@ export function createArena3D(container) {
     const cinematic=list.some(f=>f.action==="special");
     const actionCam=list.some(f=>["heavy","uppercut","sweep","finisher","launcher"].includes(f.action));
     camera.position.z+=((cinematic?7.4:actionCam?8:8.8)-camera.position.z)*.12;
-    camera.position.y+=(3.6+(Math.random()-.5)*cameraShake-camera.position.y)*.18;
-    camera.lookAt(0,1.28,0);renderer.render(scene,camera);
+    camera.position.y+=(3.8+(Math.random()-.5)*cameraShake-camera.position.y)*.18;
+    camera.lookAt(0,1.43,0);renderer.render(scene,camera);
   }
   return {
     setArena, setFighters, render,
