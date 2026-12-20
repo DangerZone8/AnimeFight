@@ -238,7 +238,7 @@ export function createArena3D(container) {
     const list=[state.player,state.cpu];
     for(let i=0;i<2;i++){
       const f=list[i],model=fighters[i],d=model.userData;
-      model.position.set((f.x-550)/92,Math.max(0,-f.y)/82,i===0?.35:-.35);
+      model.position.set((f.x-550)/92,Math.max(0,f.y)/82,i===0?.35:-.35);
       model.rotation.y=f.facing>0?Math.PI/2:-Math.PI/2;
       const t=state.elapsed,move=Math.abs(f.vx)>.4,actionName=f.action||"idle";
       const gait={ember:13.6,mirage:10.8,coil:9.6,astral:11.7,tide:9.3,dusk:12.8,glyph:10.2,meteor:14.4}[d.id]||12;const style={ember:1.08,mirage:.88,coil:1.24,astral:.94,tide:.98,dusk:1.14,glyph:.82,meteor:1.28}[d.id]||1;
