@@ -132,9 +132,10 @@ function controlFighter(f,opponent,scheme){
   const p1=scheme==="p1";
   const left=p1?"a":"arrowleft",right=p1?"d":"arrowright",up=p1?"arrowup":"w",down=p1?"arrowdown":"s";
   const punch=p1?"j":"numpad1",kick=p1?"k":"numpad2",grab=p1?"g":"numpad3",superKey=p1?"l":"numpad0";
-  f.vx=0;f.guard=false;f.crouch=keys.has(down);
-  if(keys.has(left))f.vx=-f.data.speed;if(keys.has(right))f.vx=f.data.speed;
-  if(keys.has(up)&&f.grounded){f.vy=-12;f.grounded=false;f.crouch=false;f.action="jump";f.actionTime=.28;f.actionDuration=.28;if(!f.isCPU)playerLastAction="jump";}
+  const moveAxis=(keys.has(right)?1:0)-(keys.has(left)?1:0);
+  f.guard=false;f.crouch=keys.has(down);
+  f.moveAxis=moveAxis;
+  if(keys.has(up)&&f.grounded){f.vy=-650;f.grounded=false;f.crouch=false;f.action="jump";f.actionTime=.42;f.actionDuration=.42;if(!f.isCPU)playerLastAction="jump";}
   const back=f.facing>0?left:right;
   if(keys.has("guard")||keys.has(back)){f.guard=true;f.action="guard";}
   if(keys.has(punch)){
@@ -178,8 +179,12 @@ function update(dt){
   if(Math.random()<Math.min(1,dt*2.2)){brain.observe(playerLastAction);playerLastAction="approach";}
   if(!localMode&&Math.random()<dt*3)cpuThink();
   for(const f of [player,cpu]){
-    f.x+=f.vx;f.x=Math.max(48,Math.min(1052,f.x));f.vx*=f.action==="hit"?.88:.72;
-    f.y+=f.vy;f.vy+=30*dt;if(f.y>=0){f.y=0;f.vy=0;f.grounded=true;}
+    const moveSpeed=f.data.speed*60;
+    const targetVx=(f.moveAxis||0)*moveSpeed;
+    const accel=f.grounded?18:9;
+    f.vx+=(targetVx-f.vx)*Math.min(1,accel*dt);
+    f.x+=f.vx*dt;f.x=Math.max(48,Math.min(1052,f.x));
+    f.y+=f.vy*dt;f.vy+=1800*dt;if(f.y>=0){f.y=0;f.vy=0;f.grounded=true;}
     f.cooldown=Math.max(0,f.cooldown-dt);f.actionTime=Math.max(0,f.actionTime-dt);f.actionElapsed=(f.actionElapsed||0)+dt;f.hitFlash=Math.max(0,f.hitFlash-dt);
     if(f.pendingHit){f.pendingHit.delay-=dt;if(f.pendingHit.delay<=0){const pending=f.pendingHit;f.pendingHit=null;resolveHit(f,pending.defender,pending.kind);}}
     if(f.actionTime===0&&!f.guard&&f.action!=="hit"&&f.action!=="knockdown"&&f.action!=="run"&&(f.action!=="jump"||f.grounded))f.action="idle";
