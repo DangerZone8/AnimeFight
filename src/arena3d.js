@@ -24,8 +24,8 @@ const FIGHTER_META = {
 
 const hex = (v) => new THREE.Color(v);
 const toonGradient=(()=>{
-  const data=new Uint8Array([52,52,64,255,112,112,128,255,186,186,198,255,255,255,255,255]);
-  const texture=new THREE.DataTexture(data,4,1,THREE.RGBAFormat);
+  const data=new Uint8Array([32,34,42,255,72,76,92,255,118,124,144,255,166,174,194,255,214,222,238,255,255,255,255,255]);
+  const texture=new THREE.DataTexture(data,6,1,THREE.RGBAFormat);
   texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;texture.generateMipmaps=false;texture.needsUpdate=true;
   return texture;
 })();
@@ -56,8 +56,9 @@ function makeFighter(id) {
     mesh(new THREE.SphereGeometry(.145,12,10),skin,body,side*.19,-.9,0);
   }
   // Torso with chest plate, collar, waist wrap and asymmetric panels.
-  const torso=mesh(new THREE.CapsuleGeometry(.34*meta.build,.62,7,14),cloth,body,0,.12,0);
+  const torso=mesh(new THREE.CylinderGeometry(.31*meta.build,.39*meta.build,.76,16),cloth,body,0,.12,0);
   torso.scale.set(meta.shoulder,1,.72);
+  mesh(new THREE.CylinderGeometry(.105,.13,.23,12),skin,body,0,.58,.015);
   mesh(new THREE.BoxGeometry(.68*meta.shoulder,.13,.48),trim,body,0,.47,.015);
   mesh(new THREE.BoxGeometry(.52,.09,.52),dark,body,0,-.28,.01);
   mesh(new THREE.BoxGeometry(.2,.22,.08),accent,body,0,.02,.275);
@@ -80,7 +81,7 @@ function makeFighter(id) {
     mesh(new THREE.BoxGeometry(.24,.1,.27),dark,arm,0,-.72,.02);
   }
   // Head, face, nose, eyes and brows.
-  const head=new THREE.Group();head.position.set(0,.88,.015);body.add(head);
+  const head=new THREE.Group();head.position.set(0,.98,.015);head.scale.setScalar(.82);body.add(head);
   const face=mesh(new THREE.SphereGeometry(.265,28,24),skin,head,0,0,0);face.scale.set(.88,1.12,.86);
   mesh(new THREE.SphereGeometry(.045,12,10),skin,head,0,-.055,.222);
   const eyes=[],brows=[];
@@ -136,7 +137,7 @@ function makeFighter(id) {
   outlined.forEach(object=>{
     const edge=new THREE.Mesh(object.geometry,ink);
     edge.position.copy(object.position);edge.quaternion.copy(object.quaternion);
-    edge.scale.copy(object.scale).multiplyScalar(1.04);
+    edge.scale.copy(object.scale).multiplyScalar(1.018);
     edge.castShadow=false;edge.receiveShadow=false;edge.renderOrder=0;
     object.renderOrder=1;object.parent.add(edge);
   });
@@ -146,25 +147,48 @@ function makeFighter(id) {
 
 function makeArena(scene, type) {
   const group=new THREE.Group();scene.add(group);
-  const floorMat=mat(type==="temple"?"#33445e":type==="dojo"?"#422c40":"#18233f",.86,.12);
-  const floor=mesh(new THREE.CylinderGeometry(8.7,9.1,.32,8),floorMat,group,0,-.22,0);floor.rotation.y=Math.PI/8;
-  const platform=mesh(new THREE.CylinderGeometry(8.45,8.45,.12,8),mat("#687b9e",.45,.45),group,0,-.02,0);platform.rotation.y=Math.PI/8;
-  const grid=new THREE.GridHelper(17,34,"#85a4d7","#35456c");grid.position.y=.05;group.add(grid);
-  const ring=mesh(new THREE.TorusGeometry(6.2,.025,8,100),mat("#a4c6ed",.35,.4),group,0,.055,0);ring.rotation.x=Math.PI/2;
-  const ring2=mesh(new THREE.TorusGeometry(3.4,.018,8,100),mat("#6d8cbf",.35,.4),group,0,.06,0);ring2.rotation.x=Math.PI/2;
-  const centerSigil=mesh(new THREE.TorusGeometry(1.05,.035,8,64),mat(type==="temple"?"#9ce8ff":type==="dojo"?"#ff9a80":"#8bcaff",.25,.45),group,0,.065,0);centerSigil.rotation.x=Math.PI/2;
-  for(let i=0;i<8;i++){const rune=mesh(new THREE.BoxGeometry(.055,.018,.62),mat(i%2?"#7da7d8":"#e4b66c",.35,.35),group,Math.cos(i*Math.PI/4)*4.8,.065,Math.sin(i*Math.PI/4)*4.8);rune.rotation.y=-i*Math.PI/4;}
-  const back=mat(type==="temple"?"#7086a8":type==="dojo"?"#57344b":"#293b67",.8,.15);
+  const floorMat=mat(type==="temple"?"#a7795d":type==="dojo"?"#894d52":"#92583f",.86,.08);
+  const floor=mesh(new THREE.CylinderGeometry(8.7,9.1,.32,10),floorMat,group,0,-.22,0);floor.rotation.y=Math.PI/10;
+  const platform=mesh(new THREE.CylinderGeometry(8.45,8.45,.12,10),mat("#c79268",.7,.08),group,0,-.02,0);platform.rotation.y=Math.PI/10;
+  const floorTiles=[mat("#d7a77e",.72,.04),mat("#e8c39a",.72,.04)];
+  for(let row=-2;row<=2;row++)for(let col=-4;col<=4;col++){
+    const tile=mesh(new THREE.BoxGeometry(1.78,.018,1.55),floorTiles[(row+col+8)%2],group,col*1.8,.055,row*1.58);
+    tile.castShadow=false;tile.receiveShadow=false;
+  }
+  const ring=mesh(new THREE.TorusGeometry(6.2,.035,8,100),mat("#d8c09a",.55,.12),group,0,.082,0);ring.rotation.x=Math.PI/2;
+  const ring2=mesh(new THREE.TorusGeometry(3.4,.025,8,100),mat("#af7e5c",.55,.1),group,0,.086,0);ring2.rotation.x=Math.PI/2;
+  const centerSigil=mesh(new THREE.TorusGeometry(1.05,.04,8,64),mat(type==="temple"?"#76c8b8":type==="dojo"?"#ffce76":"#8cc9d6",.35,.12),group,0,.09,0);centerSigil.rotation.x=Math.PI/2;
+  for(let i=0;i<8;i++){const rune=mesh(new THREE.BoxGeometry(.07,.022,.62),mat(i%2?"#b77a58":"#eed29c",.5,.08),group,Math.cos(i*Math.PI/4)*4.8,.09,Math.sin(i*Math.PI/4)*4.8);rune.rotation.y=-i*Math.PI/4;}
+  const back=mat(type==="temple"?"#ba906f":type==="dojo"?"#8a5557":"#b17958",.78,.08);
   for(let i=0;i<13;i++){
     const x=(i-6)*1.55, height=1.5+(i*7%5)*.55;
-    const tower=mesh(new THREE.BoxGeometry(.78,height,.72),back,group,x,height/2-0.08,-5.7-(i%3)*.55);
-    mesh(new THREE.BoxGeometry(.92,.1,.84),mat("#c0a66c",.5,.3),group,x,height-.1,-5.7-(i%3)*.55);
-    if(i%2===0){const light=mesh(new THREE.BoxGeometry(.12,.5,.04),mat("#83c9ff",.35,.2,"#83c9ff"),group,x,height*.48,-5.31-(i%3)*.55);light.material.emissiveIntensity=.65;}
+    const depth=-5.7-(i%3)*.55;
+    const tower=mesh(new THREE.CylinderGeometry(.27,.35,height,12),back,group,x,height/2-.08,depth);
+    mesh(new THREE.CylinderGeometry(.46,.46,.12,12),mat("#d9b17e",.56,.08),group,x,height-.08,depth);
+    mesh(new THREE.CylinderGeometry(.39,.39,.1,12),mat("#9b694e",.62,.06),group,x,.02,depth);
   }
   for(const x of [-7.4,7.4]){
     const pillar=mesh(new THREE.CylinderGeometry(.3,.42,3.5,10),back,group,x,1.7,-2.9);
     mesh(new THREE.CylinderGeometry(.48,.48,.22,10),mat("#c5a96d",.5,.35),group,x,3.4,-2.9);
     mesh(new THREE.CylinderGeometry(.055,.055,2.7,8),mat(type==="dojo"?"#ff8b78":"#80dfff",.25,.25,type==="dojo"?"#ff8b78":"#80dfff"),group,x,1.8,-2.55);
+  }
+  // A compact, low-detail audience gives the stage the live-tournament scale of a fighting game.
+  const crowdColors=["#a83f4e","#21828a","#d38b3c","#476b9a","#bd5940","#437f5f"];
+  const crowdMats=crowdColors.map(color=>mat(color,.82,.02));
+  const crowdSkin=["#d9a17f","#a96f52","#e0b18e","#c58d77"].map(color=>mat(color));
+  const signMats=["#f4dfb4","#eed087","#b8d6ca"].map(color=>mat(color,.6,.06));
+  const signInk=mat("#754b3d",.7,.04), signWood=mat("#73513d",.8,.03);
+  for(let row=0;row<3;row++)for(let i=0;i<23;i++){
+    const x=(i-11)*.63,z=-4.85-row*.5,bob=((i+row)%3)*.025;
+    const body=mesh(new THREE.CapsuleGeometry(.12,.25,3,7),crowdMats[(i+row*2)%crowdMats.length],group,x,.43+bob,z);
+    const head=mesh(new THREE.SphereGeometry(.115,9,7),crowdSkin[(i*3+row)%crowdSkin.length],group,x,.77+bob,z);
+    body.castShadow=false;body.receiveShadow=false;head.castShadow=false;head.receiveShadow=false;
+    if((i+row*3)%9===0){
+      const post=mesh(new THREE.CylinderGeometry(.012,.012,.34,5),signWood,group,x,1.04+bob,z+.03);
+      const board=mesh(new THREE.BoxGeometry(.42,.25,.045),signMats[(i+row)%signMats.length],group,x,1.27+bob,z+.04);
+      const stripe=mesh(new THREE.BoxGeometry(.27,.025,.02),signInk,group,x,1.27+bob,z+.068);
+      post.castShadow=false;board.castShadow=false;stripe.castShadow=false;
+    }
   }
   // Distinct stage landmarks make each arena read as its own place.
   if(type==="temple"){
@@ -184,7 +208,7 @@ function makeArena(scene, type) {
       mesh(new THREE.BoxGeometry(.8,.07,.035),mat("#8feaff",.25,.15,"#8feaff"),group,x,3.25,-6.61);
     }
   }
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(45,24,16),new THREE.MeshBasicMaterial({color:type==="temple"?"#182b4c":type==="dojo"?"#281b36":"#0c1731",side:THREE.BackSide}));
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(45,24,16),new THREE.MeshBasicMaterial({color:type==="temple"?"#d99a72":type==="dojo"?"#ad6261":"#d98663",side:THREE.BackSide}));
   group.add(sky);
   // Floating light shards add depth without heavy particle counts.
   for(let i=0;i<26;i++){
@@ -201,12 +225,12 @@ export function createArena3D(container) {
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   renderer.domElement.className="arena-3d-canvas";renderer.domElement.setAttribute("aria-label","Three-dimensional fighting arena");
   container.append(renderer.domElement);
-  const scene=new THREE.Scene();scene.background=new THREE.Color("#0b1024");scene.fog=new THREE.Fog("#0b1024",15,32);
-  const camera=new THREE.PerspectiveCamera(23,1,.1,100);camera.position.set(0,3.8,8.8);camera.lookAt(0,1.43,0);
-  scene.add(new THREE.HemisphereLight("#b9d8ff","#1a1832",2.05));
-  const key=new THREE.DirectionalLight("#fff0d8",3.1);key.position.set(-5,9,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-11;key.shadow.camera.right=11;key.shadow.camera.top=11;key.shadow.camera.bottom=-11;scene.add(key);
-  const rim=new THREE.PointLight("#5e9cff",48,18);rim.position.set(5,4,-2);scene.add(rim);
-  const warm=new THREE.PointLight("#ff7a56",30,16);warm.position.set(-6,3,2);scene.add(warm);
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#d88c69");scene.fog=new THREE.Fog("#d88c69",19,38);
+  const camera=new THREE.PerspectiveCamera(27,1,.1,100);camera.position.set(0,3.2,9.4);camera.lookAt(0,1.25,0);
+  scene.add(new THREE.HemisphereLight("#ffe2c4","#55423e",2.25));
+  const key=new THREE.DirectionalLight("#fff0d7",3.35);key.position.set(-5,9,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-11;key.shadow.camera.right=11;key.shadow.camera.top=11;key.shadow.camera.bottom=-11;scene.add(key);
+  const rim=new THREE.PointLight("#8abed1",22,18);rim.position.set(5,4,-2);scene.add(rim);
+  const warm=new THREE.PointLight("#ff9a63",28,16);warm.position.set(-6,3,2);scene.add(warm);
   let arenaRoot=makeArena(scene,"neon");
   const fighters=[makeFighter("ember"),makeFighter("coil")];fighters.forEach(f=>scene.add(f));
   const effects=[];
@@ -314,8 +338,8 @@ export function createArena3D(container) {
     const cinematic=list.some(f=>f.action==="special");
     const actionCam=list.some(f=>["heavy","uppercut","sweep","finisher","launcher"].includes(f.action));
     camera.position.z+=((cinematic?7.4:actionCam?8:8.8)-camera.position.z)*.12;
-    camera.position.y+=(3.8+(Math.random()-.5)*cameraShake-camera.position.y)*.18;
-    camera.lookAt(0,1.43,0);renderer.render(scene,camera);
+    camera.position.y+=(3.2+(Math.random()-.5)*cameraShake-camera.position.y)*.18;
+    camera.lookAt(0,1.25,0);renderer.render(scene,camera);
   }
   return {
     setArena, setFighters, render,
