@@ -23,8 +23,14 @@ const FIGHTER_META = {
 };
 
 const hex = (v) => new THREE.Color(v);
+const toonGradient=(()=>{
+  const data=new Uint8Array([52,52,64,255,112,112,128,255,186,186,198,255,255,255,255,255]);
+  const texture=new THREE.DataTexture(data,4,1,THREE.RGBAFormat);
+  texture.magFilter=THREE.NearestFilter;texture.minFilter=THREE.NearestFilter;texture.generateMipmaps=false;texture.needsUpdate=true;
+  return texture;
+})();
 function mat(color, roughness=.65, metalness=.05, emissive=null) {
-  return new THREE.MeshStandardMaterial({color,roughness,metalness, ...(emissive?{emissive:color,emissiveIntensity:.32}:{})});
+  return new THREE.MeshToonMaterial({color,gradientMap:toonGradient,...(emissive?{emissive:color,emissiveIntensity:.32}:{})});
 }
 function mesh(geometry, material, parent, x=0,y=0,z=0) {
   const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
