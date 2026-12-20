@@ -197,6 +197,15 @@ function update(dt){
     if((f.action==="hit"||f.action==="knockdown")&&f.actionTime===0)f.action="idle";
     if(!f.guard&&f.action==="guard")f.action="idle";
   }
+  // Keep the full-height fighters from occupying the same space during rushes.
+  const fighterGap=cpu.x-player.x,minimumGap=132;
+  if(Math.abs(fighterGap)<minimumGap){
+    const direction=Math.sign(fighterGap)||1,correction=(minimumGap-Math.abs(fighterGap))*.5;
+    player.x=Math.max(48,Math.min(1052,player.x-direction*correction));
+    cpu.x=Math.max(48,Math.min(1052,cpu.x+direction*correction));
+    if(player.vx*direction>0)player.vx=0;
+    if(cpu.vx*direction<0)cpu.vx=0;
+  }
   for(let i=combatFX.length-1;i>=0;i--){const fx=combatFX[i];fx.life-=dt;fx.x+=fx.vx;fx.y+=fx.vy;fx.vx*=.91;fx.vy=fx.vy*.91+.12;if(fx.life<=0)combatFX.splice(i,1);}cameraShake=Math.max(0,cameraShake-dt*34);
   if(timer<=0||player.health<=0||cpu.health<=0)finishRound();
   $("player-health").style.width=(player.health/player.maxHealth*100)+"%";$("cpu-health").style.width=(cpu.health/cpu.maxHealth*100)+"%";$("player-energy").style.width=player.energy+"%";$("cpu-energy").style.width=cpu.energy+"%";$("timer").textContent=String(Math.ceil(timer)).padStart(2,"0");
@@ -429,3 +438,4 @@ $("rematch-button").addEventListener("click",()=>{if(player&&cpu){$("result-pane
 $("select-player").addEventListener("click",()=>{selectionSide="player";$("selection-step").textContent="01 / SELECT YOUR FIGHTER";$("select-player").classList.add("active");$("select-cpu").classList.remove("active");});
 $("select-cpu").addEventListener("click",()=>{selectionSide="cpu";$("selection-step").textContent="02 / SELECT YOUR CPU RIVAL";$("select-cpu").classList.add("active");$("select-player").classList.remove("active");});
 $("random-button").addEventListener("click",()=>{selected=Math.floor(Math.random()*roster.length);do{cpuSelected=Math.floor(Math.random()*roster.length);}while(cpuSelected===selected);$("player-pick-name").textContent=roster[selected].name;$("cpu-pick-name").textContent=roster[cpuSelected].name;renderRoster();});
+
