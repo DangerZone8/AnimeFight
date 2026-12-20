@@ -126,7 +126,7 @@ function resolveHit(attacker, defender, kind){
   if(defender.guard&&kind!=="grab"&&kind!=="sweep"){defender.health=Math.max(0,defender.health-(kind==="special"?5:1));defender.energy=Math.min(100,defender.energy+6);defender.blockStun=.12;return false;}
   const base=kind==="special"?30:kind==="grab"?17:kind==="uppercut"?19:kind==="sweep"?17:kind==="jumpKick"?15:kind==="jumpPunch"?11:kind==="kick"?12:kind==="heavy"?13:kind==="double-heavy"?20:kind==="triple"?20:kind==="launcher"?23:kind==="finisher"?25:kind==="cross"?12:kind==="double"?14:7;
   const damage=base*attacker.data.power;attacker.hasConnected=true;hitStop=Math.max(hitStop,profile.hitstop||.05);cameraShake=Math.max(cameraShake,kind==="special"?13:kind==="heavy"||kind==="finisher"?8:4);spawnImpact((attacker.x+defender.x)/2,kind==="sweep"?365:300,attacker.data.glow,kind==="special"?2.2:kind==="heavy"||kind==="finisher"?1.5:1);
-  defender.health=Math.max(0,defender.health-damage);defender.energy=Math.min(100,defender.energy+12);attacker.energy=Math.min(100,attacker.energy+(kind==="special"?0:8));defender.action=kind==="sweep"?"knockdown":"hit";defender.actionTime=kind==="sweep"?.72:kind==="grab"?.42:kind==="uppercut"?.48:.3;defender.actionDuration=defender.actionTime;defender.vx=attacker.facing*(kind==="sweep"?7:kind==="uppercut"?5:kind==="heavy"?8:4);if(kind==="uppercut")defender.vy=-6;if(kind==="grab")defender.vx=attacker.facing*2;defender.hitFlash=.15;return true;
+  defender.health=Math.max(0,defender.health-damage);defender.energy=Math.min(100,defender.energy+12);attacker.energy=Math.min(100,attacker.energy+(kind==="special"?0:8));defender.action=kind==="sweep"?"knockdown":"hit";defender.actionTime=kind==="sweep"?.72:kind==="grab"?.42:kind==="uppercut"?.48:.3;defender.actionDuration=defender.actionTime;defender.vx=attacker.facing*(kind==="sweep"?420:kind==="uppercut"?300:kind==="heavy"?480:240);if(kind==="uppercut")defender.vy=-6;if(kind==="grab")defender.vx=attacker.facing*2;defender.hitFlash=.15;return true;
 }
 function controlFighter(f,opponent,scheme){
   const p1=scheme==="p1";
@@ -159,12 +159,12 @@ function cpuThink(){
   const distance=Math.abs(player.x-cpu.x);
   const decision=brain.choose({distance,selfHealth:cpu.health,enemyHealth:player.health,selfEnergy:cpu.energy,enemyAction:player.action,selfCooldown:cpu.cooldown});
   $("cpu-status").textContent="CPU: "+decision.toUpperCase();
-  cpu.vx=0;cpu.guard=false;
+  cpu.vx=0;cpu.aiDesiredVx=0;cpu.guard=false;
   if(player.guard&&distance<100&&Math.random()>.28){if(action(cpu,"grab"))hit(cpu,player,"grab");}
   else if(["attack","kick","heavy","uppercut","sweep","jumpPunch","jumpKick","special"].includes(player.action)&&Math.random()>(brain.reaction??.4)){cpu.guard=true;cpu.action="guard";}
-  else if(decision==="approach"){cpu.vx=cpu.facing*2.8;cpu.action="run";}
+  else if(decision==="approach"){cpu.aiDesiredVx=cpu.facing*2.8;cpu.action="run";}
   else if(decision==="guard"){cpu.guard=true;cpu.action="guard";}
-  else if(decision==="evade"){cpu.vx=-cpu.facing*4;cpu.action="run";}
+  else if(decision==="evade"){cpu.aiDesiredVx=-cpu.facing*4;cpu.action="run";}
   else if(decision==="counter"){const move=Math.random()<.45?"grab":"kick";if(action(cpu,move))hit(cpu,player,move);}
   else if(decision==="special"&&cpu.energy>=100){if(action(cpu,"special")){cpu.energy=0;hit(cpu,player,"special");}}
   else if(decision==="heavy"){if(action(cpu,"kick"))hit(cpu,player,"kick");}
@@ -180,7 +180,7 @@ function update(dt){
   if(!localMode&&Math.random()<dt*3)cpuThink();
   for(const f of [player,cpu]){
     const moveSpeed=f.data.speed*60;
-    const targetVx=(f.moveAxis||0)*moveSpeed;
+    const targetVx=(f.isCPU&&!localMode?(f.aiDesiredVx||0):(f.moveAxis||0)*f.data.speed)*60;
     const accel=f.grounded?18:9;
     f.vx+=(targetVx-f.vx)*Math.min(1,accel*dt);
     f.x+=f.vx*dt;f.x=Math.max(48,Math.min(1052,f.x));
