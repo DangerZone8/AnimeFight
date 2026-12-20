@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const game = await readFile(new URL("../src/game.js", import.meta.url), "utf8");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const arena = await readFile(new URL("../src/arena3d.js", import.meta.url), "utf8");
 test("roster remains eight distinct original anime fighter identities", () => {
   const names = [...game.matchAll(/name:"([A-Z ]+)"/g)].map(match => match[1]);
   const models = [...game.matchAll(/model:"([a-z]+)"/g)].map(match => match[1]);
