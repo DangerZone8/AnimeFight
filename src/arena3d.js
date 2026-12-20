@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+import { SpriteAtlasRenderer, FIGHTER_ATLAS_PATHS } from "./sprite-animation.js";
 
 const PALETTES = {
   ember: { skin:"#d9a17f", hair:"#f4a34c", cloth:"#263c58", trim:"#ffb84f", accent:"#ff613d", hairStyle:"crest" },
@@ -237,12 +238,19 @@ function makeArena(scene, type) {
 }
 
 export function createArena3D(container) {
+  const actorAtlas=new SpriteAtlasRenderer(FIGHTER_ATLAS_PATHS);actorAtlas.load();
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   renderer.domElement.className="arena-3d-canvas";renderer.domElement.setAttribute("aria-label","Three-dimensional fighting arena");
+  container.style.position="relative";
+  Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"1",pointerEvents:"none"});
   container.append(renderer.domElement);
+  const fighterCanvas=document.createElement("canvas");fighterCanvas.className="arena-fighter-sprites";fighterCanvas.setAttribute("aria-hidden","true");
+  Object.assign(fighterCanvas.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"2",pointerEvents:"none"});
+  container.append(fighterCanvas);
+  const fighterContext=fighterCanvas.getContext("2d");
   const scene=new THREE.Scene();scene.background=new THREE.Color("#d88c69");scene.fog=new THREE.Fog("#d88c69",19,38);
   const camera=new THREE.PerspectiveCamera(27,1,.1,100);camera.position.set(0,3.2,9.4);camera.lookAt(0,1.25,0);
   scene.add(new THREE.HemisphereLight("#ffe2c4","#55423e",2.25));
@@ -255,6 +263,8 @@ export function createArena3D(container) {
   function resize(){
     const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);
     renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    const pixelRatio=renderer.getPixelRatio();
+    fighterCanvas.width=Math.max(1,Math.round(w*pixelRatio));fighterCanvas.height=Math.max(1,Math.round(h*pixelRatio));
   }
   const observer=new ResizeObserver(resize);observer.observe(container);resize();
   function setArena(type){
@@ -294,6 +304,8 @@ export function createArena3D(container) {
   const smooth=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q);};
   function render(state){
     const list=[state.player,state.cpu];
+    fighterContext.setTransform(fighterCanvas.width/1100,0,0,fighterCanvas.height/520,0,0);
+    fighterContext.clearRect(0,0,1100,520);
     for(let i=0;i<2;i++){
       const f=list[i],model=fighters[i],d=model.userData;
       model.position.set((f.x-550)/145,1.16+Math.max(0,f.y)/100,i===0?.35:-.35);
@@ -345,6 +357,11 @@ export function createArena3D(container) {
       d.mouth.scale.y=actionName==="special"?.9:hurt?.58:f.guard?.12:fierce?.32:.2;
       d.mouthLine.visible=![ "special","hit","knockdown" ].includes(actionName);
       d.aura.material.opacity=actionName==="special"?.24:.055;d.aura.scale.setScalar(actionName==="special"?1.38+Math.sin(t*18)*.12:1.18);
+      const motionRate={ember:1.1,mirage:.94,coil:1.2,astral:.96,tide:1.02,dusk:1.14,glyph:.92,meteor:1.18}[d.id]||1;
+      const spriteSize={ember:1.03,mirage:.96,coil:1.08,astral:.98,tide:.96,dusk:1.1,glyph:.95,meteor:1.04}[d.id]||1;
+      const spriteActor={...f,x:550+(f.x-550)*.86,actionTime:Math.max(0,f.actionTime/motionRate),renderWidth:220*spriteSize,renderHeight:320*spriteSize};
+      const spriteShown=actorAtlas.draw(fighterContext,spriteActor,t*motionRate);
+      model.visible=!spriteShown;
       if(actionName==="special"&&previous[i]!=="special")burst(model.position.x+(f.facing>0?.9:-.9),d.accent,d.id);
       if((actionName==="hit"||actionName==="knockdown")&&previous[i]!==actionName)impactBurst(model.position.x,model.position.y+1.1,d.accent);
       previous[i]=actionName;
@@ -361,6 +378,6 @@ export function createArena3D(container) {
   }
   return {
     setArena, setFighters, render,
-    dispose(){observer.disconnect();renderer.dispose();container.removeChild(renderer.domElement);}
+    dispose(){observer.disconnect();renderer.dispose();container.removeChild(renderer.domElement);container.removeChild(fighterCanvas);}
   };
 }
