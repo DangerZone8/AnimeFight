@@ -141,7 +141,7 @@ function controlFighter(f,opponent,scheme){
   const moveAxis=(keys.has(right)?1:0)-(keys.has(left)?1:0);
   f.guard=false;f.crouch=keys.has(down);
   f.moveAxis=moveAxis;
-  if(keys.has(up)&&f.grounded){f.vy=650;f.grounded=false;f.crouch=false;f.action="jump";f.actionTime=.42;f.actionDuration=.42;if(!f.isCPU)playerLastAction="jump";}
+  if(keys.has(up)&&f.grounded){f.vy=430;f.grounded=false;f.crouch=false;f.action="jump";f.actionTime=.42;f.actionDuration=.42;if(!f.isCPU)playerLastAction="jump";}
   const back=f.facing>0?left:right;
   if(keys.has("guard")||keys.has(back)){f.guard=true;f.action="guard";}
   if(keys.has(punch)){
