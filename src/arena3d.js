@@ -186,7 +186,7 @@ export function createArena3D(container) {
   renderer.domElement.className="arena-3d-canvas";renderer.domElement.setAttribute("aria-label","Three-dimensional fighting arena");
   container.append(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color("#0b1024");scene.fog=new THREE.Fog("#0b1024",15,32);
-  const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,4.35,9.8);camera.lookAt(0,1.38,0);
+  const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,3.85,7.4);camera.lookAt(0,1.32,0);
   scene.add(new THREE.HemisphereLight("#b9d8ff","#1a1832",2.05));
   const key=new THREE.DirectionalLight("#fff0d8",3.1);key.position.set(-5,9,8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-11;key.shadow.camera.right=11;key.shadow.camera.top=11;key.shadow.camera.bottom=-11;scene.add(key);
   const rim=new THREE.PointLight("#5e9cff",48,18);rim.position.set(5,4,-2);scene.add(rim);
@@ -297,9 +297,9 @@ export function createArena3D(container) {
     camera.position.x+=( (state.player.x+state.cpu.x)/2-550)/250-camera.position.x;camera.position.x*=.985;
     const cinematic=list.some(f=>f.action==="special");
     const actionCam=list.some(f=>["heavy","uppercut","sweep","finisher","launcher"].includes(f.action));
-    camera.position.z+=((cinematic?8.2:actionCam?9.1:9.8)-camera.position.z)*.12;
-    camera.position.y+=(4.35+(Math.random()-.5)*cameraShake-camera.position.y)*.18;
-    camera.lookAt(0,1.38,0);renderer.render(scene,camera);
+    camera.position.z+=((cinematic?6.2:actionCam?6.9:7.4)-camera.position.z)*.12;
+    camera.position.y+=(3.85+(Math.random()-.5)*cameraShake-camera.position.y)*.18;
+    camera.lookAt(0,1.32,0);renderer.render(scene,camera);
   }
   return {
     setArena, setFighters, render,
