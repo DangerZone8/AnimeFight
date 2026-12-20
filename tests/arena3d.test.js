@@ -63,3 +63,11 @@ test("jump and uppercut vertical impulses rise in the 3D scene", () => {
   assert.ok(game.includes("defender.vy=520;defender.grounded=false"));
   assert.ok(arena.includes("1.16+Math.max(0,f.y)/100"));
 });
+
+test("3D fighters keep contact spacing and use character-specific motion profiles", () => {
+  assert.ok(game.includes("minimumGap=132"));
+  assert.ok(arena.includes("const MOTION_PROFILES"));
+  assert.ok(arena.includes("profile.runLean"));
+  assert.ok(arena.includes("model.visible=true"));
+});
+
