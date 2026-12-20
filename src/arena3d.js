@@ -130,6 +130,16 @@ function makeFighter(id) {
   }
   const aura=new THREE.Mesh(new THREE.SphereGeometry(1.18,20,16),new THREE.MeshBasicMaterial({color:p.accent,transparent:true,opacity:.055,side:THREE.BackSide}));
   aura.position.y=.08;body.add(aura);
+  // Bold back-face shells give the fighters a clean anime ink contour.
+  const ink= new THREE.MeshBasicMaterial({color:"#111321",side:THREE.BackSide,depthWrite:true});
+  const outlined=[];body.traverse(object=>{if(object.isMesh&&object!==aura)outlined.push(object);});
+  outlined.forEach(object=>{
+    const edge=new THREE.Mesh(object.geometry,ink);
+    edge.position.copy(object.position);edge.quaternion.copy(object.quaternion);
+    edge.scale.copy(object.scale).multiplyScalar(1.04);
+    edge.castShadow=false;edge.receiveShadow=false;edge.renderOrder=0;
+    object.renderOrder=1;object.parent.add(edge);
+  });
   root.userData={id,body,arms,forearms,legs,aura,head,eyes,brows,mouth,mouthLine,accent:p.accent,baseY:0,baseScale:scale};
   return root;
 }
