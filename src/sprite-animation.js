@@ -132,8 +132,8 @@ export class SpriteAtlasRenderer {
     }
 
     const ground = 414 - fighter.y;
-    const width = action === "knockdown" ? 172 : 164;
-    const height = action === "knockdown" ? 172 : 164;
+    const width = Number.isFinite(fighter.renderWidth) ? fighter.renderWidth : (action === "knockdown" ? 172 : 164);
+    const height = Number.isFinite(fighter.renderHeight) ? fighter.renderHeight : (action === "knockdown" ? 172 : 164);
     ctx.save();
     ctx.translate(fighter.x + xOffset * fighter.facing, ground + yOffset);
     ctx.scale(fighter.facing * scaleX, scaleY);
