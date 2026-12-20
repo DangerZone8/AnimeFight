@@ -50,38 +50,39 @@ function makeFighter(id) {
   const legs=[];
   for(const side of [-1,1]){
     const leg=limb(body,cloth,.62,.135,side*.19,-.47,0,side*.04);legs.push(leg);
-    mesh(new THREE.CapsuleGeometry(.14,.22,4,8),dark,leg,0,-.52,.015);
-    mesh(new THREE.BoxGeometry(.29,.15,.42),trim,leg,0,-.68,.12);
-    mesh(new THREE.BoxGeometry(.2,.045,.43),dark,leg,0,-.59,.13);
+    mesh(new THREE.CapsuleGeometry(.13,.22,4,10),dark,leg,0,-.55,.015).scale.set(.92,.8,1.42);
+    mesh(new THREE.SphereGeometry(.145,16,12),dark,leg,0,-.68,.13).scale.set(.9,.48,1.45);
+    mesh(new THREE.BoxGeometry(.18,.025,.12),trim,leg,0,-.64,.255);
     mesh(new THREE.SphereGeometry(.145,12,10),skin,body,side*.19,-.9,0);
   }
   // Torso with chest plate, collar, waist wrap and asymmetric panels.
   const torso=mesh(new THREE.CylinderGeometry(.31*meta.build,.39*meta.build,.76,16),cloth,body,0,.12,0);
   torso.scale.set(meta.shoulder,1,.72);
   mesh(new THREE.CylinderGeometry(.105,.13,.23,12),skin,body,0,.58,.015);
-  mesh(new THREE.BoxGeometry(.68*meta.shoulder,.13,.48),trim,body,0,.47,.015);
-  mesh(new THREE.BoxGeometry(.52,.09,.52),dark,body,0,-.28,.01);
-  mesh(new THREE.BoxGeometry(.2,.22,.08),accent,body,0,.02,.275);
-  // Layered anime battle costume: chest piping, waist sash, shoulder guards and split coat panels.
-  const sash=mesh(new THREE.BoxGeometry(.76,.105,.57),trim,body,0,-.205,.015);sash.rotation.z=-.08;
-  mesh(new THREE.BoxGeometry(.16,.16,.035),accent,body,.19,-.205,.315).rotation.z=.2;
+  const collar=mesh(new THREE.TorusGeometry(.16,.03,8,24),trim,body,0,.49,.015);collar.rotation.x=Math.PI/2;
+  mesh(new THREE.CylinderGeometry(.34,.34,.1,20),dark,body,0,-.25,0);
+  const crest=mesh(new THREE.OctahedronGeometry(.075,0),accent,body,0,.08,.29);crest.scale.set(1,.9,.55);
+  // Tailored battle robes with narrow trim and a wrapped waist sash.
+  const sash=mesh(new THREE.CylinderGeometry(.35,.35,.085,20),trim,body,0,-.205,0);
+  mesh(new THREE.OctahedronGeometry(.085,0),accent,body,.18,-.205,.32).rotation.z=.2;
   for(const side of [-1,1]){
-    const pauldron=mesh(new THREE.SphereGeometry(.19,14,10),trim,body,side*.43,.43,.015);pauldron.scale.set(1.25,.72,.92);
-    const panel=mesh(new THREE.BoxGeometry(.2,.52,.07),cloth,body,side*.23,-.51,.16);panel.rotation.z=side*.12;
-    mesh(new THREE.BoxGeometry(.205,.045,.08),accent,body,side*.23,-.34,.205);
+    const shoulder=mesh(new THREE.SphereGeometry(.125,18,14),cloth,body,side*.4,.42,.015);shoulder.scale.set(1.12,.78,.92);
+    const seam=mesh(new THREE.BoxGeometry(.12,.035,.035),trim,body,side*.42,.43,.13);seam.rotation.z=side*.18;
+    const panel=mesh(new THREE.BoxGeometry(.13,.52,.045),cloth,body,side*.22,-.51,.16);panel.rotation.z=side*.12;
+    mesh(new THREE.BoxGeometry(.13,.035,.045),accent,body,side*.22,-.34,.19);
   }
   for(let i=0;i<3;i++)mesh(new THREE.BoxGeometry(.055,.22,.025),trim,body,-.16+i*.16,.08,.292);
   // Arms with oversized cuffs and articulated forearms.
   const arms=[],forearms=[];
   for(const side of [-1,1]){
-    const arm=limb(body,cloth,.48,.115,side*.43,.39,0,side*.23);arms.push(arm);
-    const forearm=limb(arm,skin,.34,.09,0,-.29,.01,0);forearms.push(forearm);
-    mesh(new THREE.TorusGeometry(.125,.035,8,14),trim,arm,0,-.49,.015);
-    mesh(new THREE.SphereGeometry(.12,12,10),skin,arm,0,-.62,.015);
-    mesh(new THREE.BoxGeometry(.24,.1,.27),dark,arm,0,-.72,.02);
+    const arm=limb(body,cloth,.5,.1,side*.41,.38,0,side*.22);arms.push(arm);
+    const forearm=limb(arm,cloth,.34,.078,0,-.29,.01,0);forearms.push(forearm);
+    mesh(new THREE.TorusGeometry(.105,.025,8,16),trim,arm,0,-.49,.015);
+    mesh(new THREE.SphereGeometry(.09,14,12),skin,arm,0,-.62,.015);
+    mesh(new THREE.SphereGeometry(.095,14,12),dark,arm,0,-.69,.03).scale.set(1.05,.72,1.15);
   }
   // Head, face, nose, eyes and brows.
-  const head=new THREE.Group();head.position.set(0,.98,.015);head.scale.setScalar(.82);body.add(head);
+  const head=new THREE.Group();head.position.set(0,.98,.015);head.scale.setScalar(.72);body.add(head);
   const face=mesh(new THREE.SphereGeometry(.265,28,24),skin,head,0,0,0);face.scale.set(.88,1.12,.86);
   mesh(new THREE.SphereGeometry(.045,12,10),skin,head,0,-.055,.222);
   const eyes=[],brows=[];
@@ -118,16 +119,19 @@ function makeFighter(id) {
   }
   // Character-specific accessories.
   if(meta.headgear==="band")mesh(new THREE.BoxGeometry(.48,.055,.12),trim,head,0,.16,.19);
-  if(meta.headgear==="visor"){const visor=mesh(new THREE.BoxGeometry(.47,.095,.12),accent,head,0,.065,.2);visor.rotation.x=-.12;}
+  if(meta.headgear==="visor"){const visor=mesh(new THREE.BoxGeometry(.41,.045,.085),accent,head,0,.065,.2);visor.rotation.x=-.12;visor.material.transparent=true;visor.material.opacity=.82;}
   if(meta.headgear==="hood"){mesh(new THREE.SphereGeometry(.3,16,12),cloth,head,0,.06,-.12).scale.set(1.12,1.15,.62);}
   if(meta.headgear==="goggles"){mesh(new THREE.TorusGeometry(.095,.025,8,16),trim,head,-.095,.05,.22);mesh(new THREE.TorusGeometry(.095,.025,8,16),trim,head,.095,.05,.22);}
   if(meta.headgear==="scarf"){mesh(new THREE.CapsuleGeometry(.07,.55,4,8),accent,head,.27,-.13,-.03).rotation.z=-.8;}
-  if(meta.cape){const cape=mesh(new THREE.BoxGeometry(.72,.92,.07),mat(p.cloth,.9),body,0,.05,-.25);cape.rotation.x=-.12;cape.rotation.z=.06;}
+  if(meta.cape){
+    const shape=new THREE.Shape();shape.moveTo(-.31,.44);shape.lineTo(.31,.44);shape.lineTo(.47,-.42);shape.lineTo(-.45,-.48);shape.closePath();
+    const cape=mesh(new THREE.ShapeGeometry(shape),mat(p.cloth,.9),body,0,.04,-.25);cape.material.side=THREE.DoubleSide;cape.rotation.x=-.12;cape.rotation.z=.04;
+  }
   // Original character silhouettes use no weapon props.
   // Glowing shoulder/hip details and a subtle aura ring.
   for(const side of [-1,1]){
-    mesh(new THREE.SphereGeometry(.105,12,10),accent,body,side*.42,.42,.015);
-    mesh(new THREE.TorusGeometry(.16,.025,7,18),trim,body,side*.22,-.29,.01).rotation.x=Math.PI/2;
+    mesh(new THREE.SphereGeometry(.065,14,10),accent,body,side*.4,.42,.1);
+    mesh(new THREE.TorusGeometry(.13,.018,7,18),trim,body,side*.22,-.29,.01).rotation.x=Math.PI/2;
   }
   const aura=new THREE.Mesh(new THREE.SphereGeometry(1.18,20,16),new THREE.MeshBasicMaterial({color:p.accent,transparent:true,opacity:.055,side:THREE.BackSide}));
   aura.position.y=.08;body.add(aura);
